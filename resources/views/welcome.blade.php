@@ -184,14 +184,14 @@
                         <!-- Subtle glow effect -->
                         <div class="absolute inset-0 rounded-2xl pointer-events-none" style="background: radial-gradient(circle at 0% 0%, rgba(31,164,99,0.15) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(13,71,161,0.15) 0%, transparent 50%);"></div>
 
-                        <div class="relative flex flex-col sm:flex-row items-center gap-1.5">
+                        <form onsubmit="handleHeroSearch(event)" class="relative flex flex-col sm:flex-row items-center gap-1.5">
 
                             {{-- Filter / Category Box (Colored) --}}
                             <div class="relative flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 focus-within:border-[#4da6ff]/60 focus-within:bg-white/15 transition-all duration-300 w-full sm:w-auto">
                                 <svg class="w-4 h-4 text-blue-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                                 </svg>
-                                <select class="bg-transparent border-none text-white text-xs font-semibold focus:ring-0 cursor-pointer outline-none appearance-none pr-7 w-full sm:w-28">
+                                <select id="hero-search-type" class="bg-transparent border-none text-white text-xs font-semibold focus:ring-0 cursor-pointer outline-none appearance-none pr-7 w-full sm:w-28">
                                     <option value="course" class="bg-[#0f172a]">Courses</option>
                                     <option value="scholarship" class="bg-[#0f172a]">Scholarships</option>
                                     <option value="university" class="bg-[#0f172a]">Universities</option>
@@ -206,20 +206,39 @@
                                 <svg class="h-4 w-4 text-green-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
-                                <input type="text"
+                                <input type="text" id="hero-search-query" required
                                     placeholder="Search for universities, scholarships, or programs..."
                                     class="block w-full bg-transparent border-none text-white placeholder-gray-300 focus:ring-0 text-sm font-medium outline-none">
                             </div>
 
                             {{-- Search Button --}}
-                            <button class="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs text-white uppercase tracking-wide transition-all duration-300 transform hover:scale-105 hover:shadow-2xl focus:outline-none w-full sm:w-auto"
+                            <button type="submit" class="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs text-white uppercase tracking-wide transition-all duration-300 transform hover:scale-105 hover:shadow-2xl focus:outline-none w-full sm:w-auto"
                                 style="background: linear-gradient(135deg, #1FA463 0%, #13824b 100%); box-shadow: 0 8px 25px rgba(31,164,99,0.4);">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                                 <span>Search</span>
                             </button>
-                        </div>
+                        </form>
+
+                        <script>
+                            function handleHeroSearch(e) {
+                                e.preventDefault();
+                                const type = document.getElementById('hero-search-type').value;
+                                const query = document.getElementById('hero-search-query').value;
+                                let url = '';
+                                if (type === 'course') {
+                                    url = '{{ route("programs.index") }}' + '?q=' + encodeURIComponent(query);
+                                } else if (type === 'scholarship') {
+                                    url = '{{ route("scholarships.index") }}' + '?q=' + encodeURIComponent(query);
+                                } else if (type === 'university') {
+                                    url = '{{ route("universities.index") }}' + '?q=' + encodeURIComponent(query);
+                                }
+                                if (url) {
+                                    window.location.href = url;
+                                }
+                            }
+                        </script>
                     </div>
                 </div>
 

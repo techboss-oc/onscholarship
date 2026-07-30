@@ -16,12 +16,11 @@
                 <select name="document_type" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
                     <option value="">-- Select Type --</option>
                     <option value="passport">International Passport</option>
-                    <option value="academic_transcript">Academic Transcript</option>
-                    <option value="degree_certificate">Degree / O-Level Certificate</option>
-                    <option value="medical_examination">Medical Examination Form</option>
-                    <option value="police_clearance">Police Clearance Certificate</option>
+                    <option value="transcript">Academic Transcript</option>
+                    <option value="certificate">Degree / O-Level Certificate</option>
+                    <option value="medical_report">Medical Examination Form</option>
                     <option value="recommendation_letter">Recommendation Letter</option>
-                    <option value="study_plan">Study Plan</option>
+                    <option value="personal_statement">Study Plan</option>
                     <option value="other">Other</option>
                 </select>
             </div>
@@ -51,8 +50,8 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             </div>
             <div>
-                <p class="font-semibold text-gray-900 dark:text-white text-sm">{{ ucwords(str_replace('_', ' ', $doc->document_type)) }}</p>
-                <p class="text-xs text-gray-400">{{ $doc->original_name }} • {{ $doc->created_at->format('M d, Y') }}</p>
+                <p class="font-semibold text-gray-900 dark:text-white text-sm">{{ ucwords(str_replace('_', ' ', $doc->type)) }}</p>
+                <p class="text-xs text-gray-400">{{ $doc->original_name ?? $doc->name }} • {{ $doc->created_at->format('M d, Y') }}</p>
             </div>
         </div>
         @php $statusColors = ['pending'=>'bg-yellow-100 text-yellow-700','approved'=>'bg-green-100 text-green-700','rejected'=>'bg-red-100 text-red-700']; @endphp

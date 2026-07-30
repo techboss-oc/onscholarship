@@ -166,7 +166,7 @@
                     {{ $footerNote ?: 'Onscholarship helps students and partners access quality education opportunities in China with clear guidance and trusted support.' }}
                 </p>
                 <p style="margin: 0;">
-                    Need help? Email <a href="mailto:info@onscholarship.com" class="muted-link">info@onscholarship.com</a>
+                    Need help? Email <a href="mailto:{{ \App\Models\Setting::get('contact_email', 'info@onscholarship.com') }}" class="muted-link">{{ \App\Models\Setting::get('contact_email', 'info@onscholarship.com') }}</a>
                 </p>
             </div>
         </div>

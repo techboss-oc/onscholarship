@@ -45,9 +45,23 @@ class PageController extends Controller
             ]);
     }
 
-    public function universities()
+    public function universities(\Illuminate\Http\Request $request)
     {
-        $universities = \App\Models\University::where('is_active', true)->withCount('programs')->paginate(12);
+        $query = \App\Models\University::where('is_active', true);
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+            $like = '%' . $escaped . '%';
+
+            $query->where(function ($q) use ($like) {
+                $q->where('name', 'like', $like)
+                  ->orWhere('city', 'like', $like)
+                  ->orWhere('description', 'like', $like);
+            });
+        }
+
+        $universities = $query->withCount('programs')->paginate(12)->appends($request->query());
         return view('pages.universities', compact('universities'));
     }
 
@@ -57,9 +71,22 @@ class PageController extends Controller
         return view('pages.university_show', compact('university'));
     }
 
-    public function scholarships()
+    public function scholarships(\Illuminate\Http\Request $request)
     {
-        $scholarships = \App\Models\Scholarship::where('is_active', true)->paginate(12);
+        $query = \App\Models\Scholarship::where('is_active', true);
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+            $like = '%' . $escaped . '%';
+
+            $query->where(function ($q) use ($like) {
+                $q->where('title', 'like', $like)
+                  ->orWhere('description', 'like', $like);
+            });
+        }
+
+        $scholarships = $query->paginate(12)->appends($request->query());
         return view('pages.scholarships', compact('scholarships'));
     }
 

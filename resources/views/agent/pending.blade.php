@@ -118,8 +118,8 @@
 
                     <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/5">
                         <p class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-white/40">Support Email</p>
-                        <a href="mailto:info@onscholarship.com" class="mt-2 inline-flex text-sm font-semibold text-[#0D47A1] hover:underline dark:text-blue-300">
-                            info@onscholarship.com
+                        <a href="mailto:{{ $contactEmail }}" class="mt-2 inline-flex text-sm font-semibold text-[#0D47A1] hover:underline dark:text-blue-300">
+                            {{ $contactEmail }}
                         </a>
                     </div>
                 </div>

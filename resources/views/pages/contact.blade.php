@@ -158,7 +158,7 @@ $contactPopup = [
                             </div>
                             <div class="ml-4 text-base text-gray-300">
                                 <p>Headquarters</p>
-                                <p class="font-medium text-white">Haikou, Hainan, China</p>
+                                <p class="font-medium text-white">{{ $officeAddress }}</p>
                             </div>
                         </li>
                         <li class="flex items-start">
@@ -169,7 +169,7 @@ $contactPopup = [
                             </div>
                             <div class="ml-4 text-base text-gray-300">
                                 <p>Email Support</p>
-                                <p class="font-medium text-white">info@onscholarship.com</p>
+                                <p class="font-medium text-white">{{ $contactEmail }}</p>
                             </div>
                         </li>
                         <li class="flex items-start">
@@ -180,7 +180,7 @@ $contactPopup = [
                             </div>
                             <div class="ml-4 text-base text-gray-300">
                                 <p>Phone (WhatsApp / WeChat)</p>
-                                <p class="font-medium text-white">+86 123 4567 8900</p>
+                                <p class="font-medium text-white">{{ $contactPhone }}</p>
                             </div>
                         </li>
                     </ul>

@@ -114,6 +114,10 @@
                         <label class="text-xs font-bold text-white/60 uppercase tracking-tighter">Date of Birth</label>
                         <input type="date" x-model="formData.date_of_birth" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#f15a24] transition">
                     </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-white/60 uppercase tracking-tighter">Passport Expiry</label>
+                        <input type="date" x-model="formData.passport_expiry" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#f15a24] transition">
+                    </div>
                     <div class="col-span-1 md:col-span-2 space-y-2">
                         <label class="text-xs font-bold text-white/60 uppercase tracking-tighter">Current Address</label>
                         <textarea x-model="formData.address" rows="3" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#f15a24] transition"></textarea>
@@ -130,36 +134,41 @@
                 <p class="text-white/40 text-xs mb-8">Please upload clear copies of your documents.</p>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <template x-for="type in ['Passport', 'Diploma', 'Transcript']">
+                    <template x-for="docType in documentTypes" :key="docType.id">
                         <div class="p-6 bg-white/5 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center gap-4 transition-all duration-300"
-                             :class="isUploaded(type) ? 'border-green-500/30 bg-green-500/5' : 'border-white/10 bg-white/5 hover:bg-white/10'">
+                             :class="isUploaded(docType.id) ? 'border-green-500/30 bg-green-500/5' : 'border-white/10 bg-white/5 hover:bg-white/10'">
                             
                             <div class="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
-                                 :class="isUploaded(type) ? 'bg-green-500/20 text-green-500' : 'bg-[#f15a24]/10 text-[#f15a24]'">
-                                <svg x-show="!isUploaded(type)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                <svg x-show="isUploaded(type)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                 :class="isUploaded(docType.id) ? 'bg-green-500/20 text-green-500' : 'bg-[#f15a24]/10 text-[#f15a24]'">
+                                <svg x-show="!isUploaded(docType.id)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                <svg x-show="isUploaded(docType.id)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </div>
                             
                             <div class="text-center">
-                                <h3 class="text-sm font-bold text-white" x-text="type"></h3>
-                                <p class="text-[10px] text-white/20 uppercase tracking-widest mt-1" x-text="isUploaded(type) ? 'Verified' : 'Required'"></p>
+                                <h3 class="text-sm font-bold text-white" x-text="docType.label"></h3>
+                                <p class="text-[10px] text-white/20 uppercase tracking-widest mt-1" x-text="isUploaded(docType.id) ? 'Verified' : 'Required'"></p>
                             </div>
 
-                            <input type="file" :id="'file-' + type" @change="uploadFile($event, type)" class="hidden">
-                            <button @click="document.getElementById('file-' + type).click()" 
+                            <input type="file" :id="'file-' + docType.id" @change="uploadFile($event, docType.id)" class="hidden">
+                            <button @click="document.getElementById('file-' + docType.id).click()" 
                                     class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition shadow-lg"
-                                    :class="isUploaded(type) ? 'bg-green-500 text-white' : 'bg-white/10 text-white hover:bg-[#f15a24]'">
-                                <span x-text="isUploaded(type) ? 'Replace' : 'Upload'"></span>
+                                    :class="isUploaded(docType.id) ? (uploadingState[docType.id] ? 'bg-green-500/50 text-white cursor-not-allowed' : 'bg-green-500 text-white') : (uploadingState[docType.id] ? 'bg-white/5 text-white/50 cursor-not-allowed' : 'bg-white/10 text-white hover:bg-[#f15a24]')"
+                                    :disabled="uploadingState[docType.id]">
+                                <span x-show="uploadingState[docType.id]">Uploading...</span>
+                                <span x-show="!uploadingState[docType.id]" x-text="isUploaded(docType.id) ? 'Replace' : 'Upload'"></span>
                             </button>
                         </div>
                     </template>
                 </div>
                 
                 <!-- Final Finish Button -->
-                <div class="mt-12 flex justify-center" x-show="allDocsUploaded()">
-                    <button @click="finish()" class="px-12 py-4 bg-gradient-to-r from-[#f15a24] to-[#ff8c37] text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-[0_10px_30px_rgba(241,90,36,0.4)] hover:scale-105 transition duration-300">
+                <div class="mt-12 flex flex-col items-center justify-center">
+                    <button @click="finish()" 
+                            class="px-12 py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest transition duration-300"
+                            :class="allDocsUploaded() ? 'bg-gradient-to-r from-[#f15a24] to-[#ff8c37] shadow-[0_10px_30px_rgba(241,90,36,0.4)] hover:scale-105' : 'bg-white/10 text-white/50 cursor-not-allowed'">
                         Finish Profile Registration
                     </button>
+                    <p x-show="!allDocsUploaded()" class="text-xs text-[#f15a24] mt-3 font-semibold">Please upload all required documents to finish registration.</p>
                 </div>
             </div>
 
@@ -190,6 +199,11 @@
 function onboardingForm() {
     return {
         step: 1,
+        documentTypes: [
+            { id: 'passport', label: 'Passport' },
+            { id: 'certificate', label: 'Diploma' },
+            { id: 'transcript', label: 'Transcript' }
+        ],
         formData: {
             first_name: '{{ $profile->first_name ?? "" }}',
             last_name: '{{ $profile->last_name ?? "" }}',
@@ -202,10 +216,15 @@ function onboardingForm() {
         },
         uploadedDocs: {
             @foreach($documents as $doc)
-                @if(in_array($doc->document_type, ['Passport', 'Diploma', 'Transcript']))
-                    '{{ $doc->document_type }}': true,
+                @if(in_array($doc->type, ['passport', 'certificate', 'transcript']))
+                    '{{ $doc->type }}': true,
                 @endif
             @endforeach
+        },
+        uploadingState: {
+            passport: false,
+            certificate: false,
+            transcript: false
         },
 
         nextStep() {
@@ -214,6 +233,8 @@ function onboardingForm() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: JSON.stringify({
@@ -221,12 +242,32 @@ function onboardingForm() {
                     ...this.formData
                 })
             })
-            .then(res => res.json())
+            .then(async res => {
+                if (!res.ok) {
+                    const errStr = await res.text();
+                    let err;
+                    try {
+                        err = JSON.parse(errStr);
+                    } catch(e) {
+                        throw new Error(errStr.substring(0, 50) + "..."); 
+                    }
+                    throw err; // throw the parsed json error object to bypass native res.json()
+                }
+                return res.json();
+            })
             .then(data => {
                 if (data.status === 'success') {
                     this.step++;
                 } else {
                     alert(data.message || 'Validation failed. Please check your inputs.');
+                }
+            })
+            .catch(err => {
+                if (err.errors) {
+                    let msgs = Object.values(err.errors).map(e => e.join('\n')).join('\n');
+                    alert('Validation Error:\n' + msgs);
+                } else {
+                    alert(err.message || 'An error occurred.');
                 }
             });
         },
@@ -239,16 +280,42 @@ function onboardingForm() {
             formData.append('document_type', type);
             formData.append('file', file);
 
+            this.uploadingState[type] = true;
+
             fetch('{{ route("student.documents.upload") }}', {
                 method: 'POST',
                 headers: {
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: formData
             })
-            .then(res => res.json())
+            .then(async res => {
+                if (!res.ok) {
+                    const errStr = await res.text();
+                    let err;
+                    try { err = JSON.parse(errStr); }
+                    catch(e) { throw new Error(errStr.substring(0, 50)); }
+                    throw err;
+                }
+                return res.json();
+            })
             .then(data => {
-                this.uploadedDocs[type] = true;
+                if (data.status === 'success' || data.document) {
+                    this.uploadedDocs[type] = true;
+                }
+            })
+            .catch(err => {
+                if (err.errors) {
+                    let msgs = Object.values(err.errors).map(e => e.join('\n')).join('\n');
+                    alert('Upload Error:\n' + msgs);
+                } else {
+                    alert(err.message || 'An error occurred during upload.');
+                }
+            })
+            .finally(() => {
+                this.uploadingState[type] = false;
+                event.target.value = '';
             });
         },
 
@@ -257,10 +324,14 @@ function onboardingForm() {
         },
 
         allDocsUploaded() {
-            return this.uploadedDocs['Passport'] && this.uploadedDocs['Diploma'] && this.uploadedDocs['Transcript'];
+            return this.uploadedDocs['passport'] && this.uploadedDocs['certificate'] && this.uploadedDocs['transcript'];
         },
 
         finish() {
+            if (!this.allDocsUploaded()) {
+                alert('Please upload your Passport, Diploma, and Transcript to continue.');
+                return;
+            }
             window.location.href = '{{ route("student.applications.create") }}';
         }
     }

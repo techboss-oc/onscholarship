@@ -133,9 +133,13 @@ class AgentStudentController extends Controller
 
         $user->assignRole('student');
 
+        $parts = preg_split('/\s+/', trim($request->name), 2);
+        
         StudentProfile::create([
             'user_id' => $user->id,
             'agent_id' => auth()->id(),
+            'first_name' => $parts[0] ?? $request->name,
+            'last_name' => $parts[1] ?? '',
         ]);
 
         return redirect()->route('agent.students.index')->with('success', 'Student added successfully.');

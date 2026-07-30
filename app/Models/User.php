@@ -60,8 +60,8 @@ class User extends Authenticatable
         }
 
         // Required documents
-        $docTypes = $this->documents()->pluck('document_type')->toArray();
-        $essential = ['Passport', 'Diploma', 'Transcript'];
+        $docTypes = $this->documents()->pluck('type')->toArray();
+        $essential = ['passport', 'certificate', 'transcript'];
         foreach ($essential as $type) {
             if (!in_array($type, $docTypes)) return false;
         }

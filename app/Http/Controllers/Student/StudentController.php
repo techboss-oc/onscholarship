@@ -75,11 +75,16 @@ class StudentController extends Controller
 
         $doc = Document::create([
             'user_id'       => auth()->id(),
-            'document_type' => $request->document_type,
+            'type'          => $request->document_type,
             'file_path'     => $path,
             'name'          => $request->file('file')->getClientOriginalName(),
             'status'        => 'pending',
         ]);
+
+        $user = auth()->user();
+        if ($user->isProfileComplete()) {
+            $user->studentProfile->update(['profile_completion' => 100]);
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json(['status' => 'success', 'document' => $doc]);
@@ -140,7 +145,10 @@ class StudentController extends Controller
                 'first_name' => 'required|string|max:50',
                 'last_name' => 'required|string|max:50',
             ]);
-            $user->studentProfile->update($request->only('first_name', 'last_name'));
+            $user->studentProfile()->updateOrCreate(
+                ['user_id' => $user->id],
+                $request->only('first_name', 'last_name')
+            );
         } elseif ($step == 2) {
             $request->validate([
                 'gender' => 'required|in:male,female',
@@ -150,7 +158,30 @@ class StudentController extends Controller
                 'passport_expiry' => 'required|date',
                 'address' => 'required|string',
             ]);
-            $user->studentProfile->update($request->except('_token', 'step'));
+            
+            $data = $request->except('_token', 'step');
+            
+            if (empty($data['first_name'])) {
+                if (!$user->studentProfile) {
+                    $names = explode(' ', $user->name, 2);
+                    $data['first_name'] = $names[0] ?? 'Unknown';
+                    $data['last_name']  = $names[1] ?? 'Student';
+                } else {
+                    unset($data['first_name']);
+                    unset($data['last_name']);
+                }
+            }
+
+            $user->studentProfile()->updateOrCreate(
+                ['user_id' => $user->id],
+                $data
+            );
+
+            $user->load('studentProfile');
+
+            if ($user->isProfileComplete()) {
+                $user->studentProfile->update(['profile_completion' => 100]);
+            }
         } elseif ($step == 3) {
             // Handled by uploadDocument usually, but we can allow a final check or redirect
             if ($user->isProfileComplete()) {
