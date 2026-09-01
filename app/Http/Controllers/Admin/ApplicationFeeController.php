@@ -97,6 +97,14 @@ class ApplicationFeeController extends Controller
             'application_fee_notes' => $validated['application_fee_notes'] ?? $application->application_fee_notes,
         ]);
 
+        if ($application->student && $application->student->user) {
+            $application->student->user->notify(new \App\Notifications\SystemNotification(
+                'Application Fee Updated',
+                'Your application fee for ' . $application->program->name . ' is now marked as ' . ucfirst($status) . '.',
+                url('/dashboard')
+            ));
+        }
+
         return back()->with('success', 'Application fee status updated successfully.');
     }
 }

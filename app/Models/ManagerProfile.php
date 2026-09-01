@@ -31,7 +31,7 @@ class ManagerProfile extends Model
      */
     public function user(): BelongsTo
     {
-        return $table->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
 
     /**
@@ -39,6 +39,6 @@ class ManagerProfile extends Model
      */
     public function agent(): BelongsTo
     {
-        return $table->belongsTo(User::class, 'agent_id');
+        return $this->belongsTo(User::class, 'agent_id');
     }
 }

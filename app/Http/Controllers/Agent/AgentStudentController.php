@@ -142,6 +142,13 @@ class AgentStudentController extends Controller
             'last_name' => $parts[1] ?? '',
         ]);
 
+        if ($request->boolean('redirect_to_application')) {
+            $studentProfile = StudentProfile::where('user_id', $user->id)->first();
+            return redirect()
+                ->route('agent.applications.create', ['student_id' => $studentProfile?->id])
+                ->with('success', 'Student "' . $user->name . '" added. Now select their program below.');
+        }
+
         return redirect()->route('agent.students.index')->with('success', 'Student added successfully.');
     }
 

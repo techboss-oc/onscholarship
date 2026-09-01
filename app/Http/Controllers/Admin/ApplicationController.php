@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use Illuminate\Http\Request;
+use App\Notifications\SystemNotification;
 
 class ApplicationController extends Controller
 {
@@ -51,6 +52,14 @@ class ApplicationController extends Controller
 
         $application->update($payload);
 
-        return back()->with('success', 'Application status updated to ' . ucfirst($request->status));
+        if ($application->student && $application->student->user) {
+            $application->student->user->notify(new SystemNotification(
+                'Application Status Updated',
+                'Your application for ' . $application->program->name . ' is now ' . ucfirst(str_replace('_', ' ', $request->status)) . '.',
+                url('/dashboard')
+            ));
+        }
+
+        return back()->with('success', 'Application status updated to ' . ucfirst(str_replace('_', ' ', $request->status)));
     }
 }

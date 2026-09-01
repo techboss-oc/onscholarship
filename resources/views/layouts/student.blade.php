@@ -107,7 +107,7 @@
     <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-lg transform transition-transform duration-300"
         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
         <div class="flex items-center justify-between h-16 px-6 border-b border-gray-100 dark:border-gray-700">
-            <a href="{{ route('home') }}" class="flex items-center flex-shrink-0 px-2">
+            <a href="{{ route('student.dashboard') }}" class="flex items-center flex-shrink-0 px-2">
                 <img src="{{ asset('images/logo.png') }}" alt="Onscholarship" class="h-8 w-auto object-contain dark:brightness-0 dark:invert">
             </a>
             <button @click="sidebarOpen=false" class="lg:hidden text-gray-400 hover:text-gray-600 dark:hover:text-white">

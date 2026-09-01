@@ -128,6 +128,16 @@ function registerAppRoutes($prefix = '')
             Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name(empty($prefix) ? 'notifications.index' : "{$prefix}.notifications.index");
             Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name(empty($prefix) ? 'notifications.read' : "{$prefix}.notifications.read");
             Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name(empty($prefix) ? 'notifications.readAll' : "{$prefix}.notifications.readAll");
+
+            // Payment Gateway Routes — accessible by agents & students
+            Route::prefix('payment')->name(empty($prefix) ? 'payment.' : "{$prefix}.payment.")->group(function () {
+                // Application fee
+                Route::post('/application-fee/initiate', [\App\Http\Controllers\PaymentController::class, 'initiateApplicationFee'])->name('app_fee.initiate');
+                Route::get('/application-fee/callback', [\App\Http\Controllers\PaymentController::class, 'callbackApplicationFee'])->name('app_fee.callback');
+                // Service charge
+                Route::post('/service-charge/{id}/initiate', [\App\Http\Controllers\PaymentController::class, 'initiateServiceCharge'])->name('service_charge.initiate');
+                Route::get('/service-charge/{id}/callback', [\App\Http\Controllers\PaymentController::class, 'callbackServiceCharge'])->name('service_charge.callback');
+            });
         });
 
         // Admin Routes

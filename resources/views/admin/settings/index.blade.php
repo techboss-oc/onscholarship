@@ -123,7 +123,41 @@
                     </div>
                 </div>
             </div>
-        </div>
+
+            {{-- Bank Transfer --}}
+            <div class="bg-amber-50/50 dark:bg-amber-900/10 p-5 rounded-2xl border border-amber-100 dark:border-amber-800/50">
+                <div class="flex items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h4 class="font-bold text-gray-900 dark:text-white">Bank Transfer</h4>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Allow agents and students to pay via manual bank transfer. They will see your bank details and submit a reference number for admin confirmation.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <input type="hidden" name="bank_transfer_enabled" value="0">
+                        <input type="checkbox" name="bank_transfer_enabled" value="1" {{ ($settings['bank_transfer_enabled'] ?? '0') == '1' ? 'checked' : '' }} class="rounded border-gray-300 text-[#f15a24] focus:ring-[#f15a24]">
+                        Enable
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Bank Name</label>
+                        <input type="text" name="bank_transfer_bank_name" value="{{ $settings['bank_transfer_bank_name'] ?? '' }}" placeholder="e.g. First Bank of Nigeria" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24]">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Account Name</label>
+                        <input type="text" name="bank_transfer_account_name" value="{{ $settings['bank_transfer_account_name'] ?? '' }}" placeholder="e.g. Onscholarship Ltd" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24]">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Account Number</label>
+                        <input type="text" name="bank_transfer_account_number" value="{{ $settings['bank_transfer_account_number'] ?? '' }}" placeholder="e.g. 0123456789" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24]">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Currency</label>
+                        <input type="text" name="bank_transfer_currency" value="{{ $settings['bank_transfer_currency'] ?? 'USD' }}" placeholder="USD" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24]">
+                    </div>
+                </div>
+            </div>
+
+        </div>{{-- end space-y-6 --}}
 
         <div class="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
             <button type="submit" class="px-8 py-2.5 bg-[#f15a24] text-white font-bold rounded-xl hover:bg-[#d94a1c] transition shadow-md">Save Settings</button>

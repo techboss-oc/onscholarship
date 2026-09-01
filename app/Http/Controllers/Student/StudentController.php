@@ -225,13 +225,16 @@ class StudentController extends Controller
 
         $program = Program::with('university')->findOrFail($payload['program_id']);
         $applicationFee = $this->getApplicationFeeConfig();
+        $gatewayOptions = $this->getGatewayOptions();
 
         return view('applications.fee-payment', [
             'layoutName' => 'layouts.student',
             'backRoute' => route('student.applications.create', ['program_id' => $program->id]),
             'submitRoute' => route('student.applications.payment.complete'),
+            'gatewayInitiateRoute' => route('payment.app_fee.initiate'),
             'dashboardRoute' => route('student.applications.index'),
             'applicationFee' => $applicationFee,
+            'gatewayOptions' => $gatewayOptions,
             'program' => $program,
             'studentName' => auth()->user()->name,
             'flowLabel' => 'Student Application Fee',
@@ -249,8 +252,10 @@ class StudentController extends Controller
                 ->with('warning', 'Your application session expired. Please fill the form again.');
         }
 
+        $gatewayOptions = $this->getGatewayOptions();
+
         $request->validate([
-            'payment_method' => 'required|in:card,bank_transfer,mobile_money',
+            'payment_gateway' => 'required|in:' . implode(',', array_keys($gatewayOptions)),
             'payment_reference' => 'required|string|max:255',
             'payment_notes' => 'nullable|string|max:1000',
         ]);
@@ -269,10 +274,10 @@ class StudentController extends Controller
             'submitted_at' => now(),
             'application_fee_amount' => $applicationFee['amount'],
             'application_fee_currency' => $applicationFee['currency'],
-            'application_fee_status' => $applicationFee['amount'] > 0 ? 'paid' : 'waived',
-            'application_fee_paid_at' => now(),
+            // Fee is unpaid (pending admin confirmation) unless amount is 0 (waived)
+            'application_fee_status' => $applicationFee['amount'] > 0 ? 'unpaid' : 'waived',
             'application_fee_reference' => $request->payment_reference,
-            'application_fee_method' => $request->payment_method,
+            'application_fee_method' => $request->payment_gateway,
             'application_fee_notes' => $request->payment_notes,
             'service_charge_amount' => (float) ($program->service_charge_usd ?? 0),
             'service_charge_currency' => 'USD',
@@ -282,7 +287,7 @@ class StudentController extends Controller
         session()->forget('student_application_checkout');
 
         return redirect()->route('student.applications.index')
-            ->with('success', 'Application fee received. Your application ' . $application->application_number . ' is now ready for processing.');
+            ->with('success', 'Payment reference submitted. Your application ' . $application->application_number . ' is pending admin payment confirmation.');
     }
 
     public function serviceChargePayment($id)
@@ -300,6 +305,7 @@ class StudentController extends Controller
             'layoutName' => 'layouts.student',
             'backRoute' => route('student.applications.index'),
             'submitRoute' => route('student.applications.service_charge.complete', $application->id),
+            'gatewayInitiateRoute' => route('payment.service_charge.initiate', $application->id),
             'dashboardRoute' => route('student.dashboard'),
             'application' => $application,
             'serviceCharge' => $serviceCharge,
@@ -327,18 +333,20 @@ class StudentController extends Controller
             'payment_notes' => 'nullable|string|max:1000',
         ]);
 
+        $amount = (float) ($application->service_charge_amount ?: ($application->program->service_charge_usd ?? 0));
+
         $application->update([
-            'service_charge_amount' => (float) ($application->service_charge_amount ?: ($application->program->service_charge_usd ?? 0)),
+            'service_charge_amount' => $amount,
             'service_charge_currency' => $application->service_charge_currency ?: 'USD',
-            'service_charge_status' => ((float) ($application->service_charge_amount ?: ($application->program->service_charge_usd ?? 0)) > 0) ? 'paid' : 'waived',
-            'service_charge_paid_at' => now(),
+            // Service charge is unpaid (pending admin confirmation) unless amount is 0
+            'service_charge_status' => $amount > 0 ? 'unpaid' : 'waived',
             'service_charge_reference' => $request->payment_reference,
             'service_charge_method' => $request->payment_gateway,
             'service_charge_notes' => $request->payment_notes,
         ]);
 
         return redirect()->route('student.applications.index')
-            ->with('success', 'Service charge received. Your admission processing can now continue.');
+            ->with('success', 'Payment reference submitted. Admin will confirm receipt and continue your admission processing.');
     }
 
     protected function getApplicationFeeConfig(): array
@@ -376,6 +384,7 @@ class StudentController extends Controller
         if (Setting::get('paystack_enabled', false)) {
             $gateways['paystack'] = [
                 'label' => 'Paystack',
+                'description' => 'Pay securely via Paystack online gateway.',
                 'currency' => strtoupper((string) Setting::get('paystack_currency', 'USD')),
             ];
         }
@@ -383,15 +392,23 @@ class StudentController extends Controller
         if (Setting::get('flutterwave_enabled', false)) {
             $gateways['flutterwave'] = [
                 'label' => 'Flutterwave',
+                'description' => 'Pay securely via Flutterwave online gateway.',
                 'currency' => strtoupper((string) Setting::get('flutterwave_currency', 'USD')),
             ];
         }
 
-        if ($gateways === []) {
-            $gateways['paystack'] = ['label' => 'Paystack', 'currency' => 'USD'];
-            $gateways['flutterwave'] = ['label' => 'Flutterwave', 'currency' => 'USD'];
+        if (Setting::get('bank_transfer_enabled', false)) {
+            $gateways['bank_transfer'] = [
+                'label' => 'Bank Transfer',
+                'description' => 'Pay via bank transfer to our designated account. Upload your receipt reference below.',
+                'currency' => strtoupper((string) Setting::get('bank_transfer_currency', 'USD')),
+                'bank_name' => (string) Setting::get('bank_transfer_bank_name', ''),
+                'account_name' => (string) Setting::get('bank_transfer_account_name', ''),
+                'account_number' => (string) Setting::get('bank_transfer_account_number', ''),
+            ];
         }
 
+        // No fallback — return empty array if no gateways are configured.
         return $gateways;
     }
 
