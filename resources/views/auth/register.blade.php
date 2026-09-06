@@ -59,6 +59,15 @@
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
 
+                    {{-- Phone Number --}}
+                    <div>
+                        <label for="phone" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Phone Number</label>
+                        <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel"
+                               placeholder="+1234567890"
+                               class="block w-full px-4 py-3 rounded-xl border border-gray-300/50 dark:border-gray-600/50 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-[#0b49b3] focus:border-transparent transition-all shadow-inner">
+                        <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+                    </div>
+
                     {{-- Account Type --}}
                     <div>
                         <label for="role" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Account Type</label>
