@@ -39,7 +39,7 @@
                     </td>
                     <td class="p-4 text-sm text-gray-600 dark:text-gray-400">
                         {{ $studentEmail }}<br>
-                        <span class="text-xs text-gray-500">{{ $s->phone ?? 'No Phone' }}</span>
+                        <span class="text-xs text-gray-500">{{ $studentUser?->phone ?? 'No Phone' }}</span>
                     </td>
                     <td class="p-4 text-sm text-gray-600 dark:text-gray-400">
                         {{ $s->nationality ?? 'N/A' }}

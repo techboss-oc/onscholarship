@@ -16,7 +16,7 @@
             </div>
             <div>
                 <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Phone</p>
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-300">{{ $student->phone ?? 'N/A' }}</p>
+                <p class="text-sm font-medium text-gray-900 dark:text-gray-300">{{ $student->user->phone ?? 'N/A' }}</p>
             </div>
             <div>
                 <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Nationality</p>
