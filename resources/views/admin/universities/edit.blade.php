@@ -7,24 +7,59 @@
 </div>
 
 <div class="max-w-3xl admin-glass p-8 rounded-3xl border border-gray-200 dark:border-gray-700">
-    <form action="{{ route('admin.universities.update', $university->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.universities.update', $university->id) }}" method="POST" enctype="multipart/form-data" novalidate data-admin-validate="true">
         @csrf @method('PUT')
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
             <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">University Name</label>
-                <input type="text" name="name" required value="{{ old('name', $university->name) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">City</label>
-                <input type="text" name="city" required value="{{ old('city', $university->city) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Province</label>
-                <input type="text" name="province" required value="{{ old('province', $university->province) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">University Name <span class="text-red-500">*</span></label>
+                <input type="text" name="name" required data-field-label="University Name" value="{{ old('name', $university->name) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
-                <textarea name="description" rows="3" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24] text-sm">{{ old('description', $university->description) }}</textarea>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Country <span class="text-red-500">*</span></label>
+                    <a href="{{ route('admin.countries.create') }}" class="text-xs font-semibold text-[#f15a24] hover:underline">+ Add New Country</a>
+                </div>
+                <select name="country_id" required data-field-label="Country" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                    <option value="">-- Select Country --</option>
+                    @foreach($countries as $country)
+                        <option value="{{ $country->id }}" {{ (string) old('country_id', $university->country_id) === (string) $country->id ? 'selected' : '' }}>
+                            {{ $country->name }} — App Fee: {{ strtoupper($country->application_fee_currency) }} {{ number_format((float) $country->application_fee_amount, 2) }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Changing the country automatically updates the application fee shown for this university.</p>
+                @error('country_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">City <span class="text-red-500">*</span></label>
+                <input type="text" name="city" required data-field-label="City" value="{{ old('city', $university->city) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                @error('city')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Province / State <span class="text-red-500">*</span></label>
+                <input type="text" name="province" required data-field-label="Province" value="{{ old('province', $university->province) }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                @error('province')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Type <span class="text-red-500">*</span></label>
+                @php $currentType = strtolower((string) old('type', $university->type)); @endphp
+                <select name="type" required data-field-label="University Type" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                    <option value="">Select type</option>
+                    <option value="public" {{ $currentType === 'public' ? 'selected' : '' }}>Public</option>
+                    <option value="private" {{ $currentType === 'private' ? 'selected' : '' }}>Private</option>
+                </select>
+                @error('type')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Website</label>
+                <input type="url" name="website" value="{{ old('website', $university->website) }}" placeholder="https://..." class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                @error('website')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div class="col-span-2">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description <span class="text-red-500">*</span></label>
+                <textarea name="description" rows="3" required data-field-label="Description" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24] text-sm">{{ old('description', $university->description) }}</textarea>
+                @error('description')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Logo (leave blank to keep current)</label>

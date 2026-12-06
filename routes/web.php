@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 
 // Define all routes in a reusable function to register them at both root and /hainan prefix
+if (! function_exists('registerAppRoutes')) {
 function registerAppRoutes($prefix = '')
 {
     Route::prefix($prefix)->group(function () use ($prefix) {
@@ -149,6 +150,12 @@ function registerAppRoutes($prefix = '')
             Route::get('/contact-requests', [\App\Http\Controllers\Admin\ContactRequestController::class, 'index'])->name('contact_requests.index');
             Route::get('/contact-requests/{id}', [\App\Http\Controllers\Admin\ContactRequestController::class, 'show'])->name('contact_requests.show');
             Route::post('/contact-requests/{id}/status', [\App\Http\Controllers\Admin\ContactRequestController::class, 'updateStatus'])->name('contact_requests.status');
+            Route::get('/countries', [\App\Http\Controllers\Admin\CountryController::class, 'index'])->name('countries.index');
+            Route::get('/countries/create', [\App\Http\Controllers\Admin\CountryController::class, 'create'])->name('countries.create');
+            Route::post('/countries', [\App\Http\Controllers\Admin\CountryController::class, 'store'])->name('countries.store');
+            Route::get('/countries/{id}/edit', [\App\Http\Controllers\Admin\CountryController::class, 'edit'])->name('countries.edit');
+            Route::put('/countries/{id}', [\App\Http\Controllers\Admin\CountryController::class, 'update'])->name('countries.update');
+            Route::delete('/countries/{id}', [\App\Http\Controllers\Admin\CountryController::class, 'destroy'])->name('countries.destroy');
             Route::get('/universities', [\App\Http\Controllers\Admin\UniversityController::class, 'index'])->name('universities.index');
             Route::get('/universities/create', [\App\Http\Controllers\Admin\UniversityController::class, 'create'])->name('universities.create');
             Route::post('/universities', [\App\Http\Controllers\Admin\UniversityController::class, 'store'])->name('universities.store');
@@ -181,6 +188,7 @@ function registerAppRoutes($prefix = '')
             Route::get('/applications/{id}', [\App\Http\Controllers\Admin\ApplicationController::class, 'show'])->name('applications.show');
             Route::patch('/applications/{id}/status', [\App\Http\Controllers\Admin\ApplicationController::class, 'updateStatus'])->name('applications.status');
             Route::get('/application-fees', [\App\Http\Controllers\Admin\ApplicationFeeController::class, 'index'])->name('application_fees.index');
+            Route::put('/application-fees/countries/{countryId}', [\App\Http\Controllers\Admin\ApplicationFeeController::class, 'updateCountryFee'])->name('application_fees.country_fee.update');
             Route::put('/application-fees/settings', [\App\Http\Controllers\Admin\ApplicationFeeController::class, 'updateSettings'])->name('application_fees.settings');
             Route::patch('/application-fees/{id}', [\App\Http\Controllers\Admin\ApplicationFeeController::class, 'updateApplicationFee'])->name('application_fees.update');
 
@@ -281,6 +289,7 @@ function registerAppRoutes($prefix = '')
             Route::delete('/profile', [ProfileController::class, 'destroy'])->name(empty($prefix) ? 'profile.destroy' : "{$prefix}.profile.destroy");
         });
     });
+}
 }
 
 // Register routes at root (for http://hainan.test)

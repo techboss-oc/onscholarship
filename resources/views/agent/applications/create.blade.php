@@ -88,15 +88,41 @@
     </div>
 
     {{-- ── STEP 2: Application Details ──────────────────────────── --}}
-    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700"
+         x-data="{
+            programFees: {{ \Illuminate\Support\Js::from($programFees) }},
+            selectedProgramId: '{{ (string) old('program_id', $selectedProgramId ?? '') }}',
+            get currentFee() {
+                return this.programFees[this.selectedProgramId] || null;
+            },
+            formatAmount(val) {
+                return Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+         }">
         <div class="flex items-center gap-3 mb-6">
             <div class="w-8 h-8 rounded-full bg-[#0f2441] dark:bg-gray-600 text-white flex items-center justify-center font-black text-sm flex-shrink-0">2</div>
             <h2 class="text-lg font-black text-[#0f2441] dark:text-white brand-font">Application Details</h2>
         </div>
 
         <div class="mb-5 rounded-2xl border border-blue-100 bg-blue-50 dark:border-blue-800/50 dark:bg-blue-900/20 px-4 py-3">
-            <p class="text-xs font-bold text-blue-700 dark:text-blue-300">Application Fee: {{ $applicationFee['currency'] }} {{ number_format($applicationFee['amount'], 2) }}</p>
-            <p class="text-xs text-blue-600 dark:text-blue-400 mt-0.5">After submitting this form you will proceed to the payment step.</p>
+            <template x-if="currentFee">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-blue-700 dark:text-blue-300">
+                            Application Fee (<span x-text="currentFee.country"></span>):
+                            <span x-text="currentFee.amount > 0 ? (currentFee.currency + ' ' + formatAmount(currentFee.amount)) : 'Free (No Fee)'"></span>
+                        </p>
+                        <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-300" x-text="currentFee.university"></span>
+                    </div>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 mt-0.5">After submitting this form you will proceed to the payment step for <span class="font-semibold" x-text="currentFee.country"></span>.</p>
+                </div>
+            </template>
+            <template x-if="!currentFee">
+                <div>
+                    <p class="text-xs font-bold text-blue-700 dark:text-blue-300">Application Fee Varies by Country</p>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 mt-0.5">Select a university and program below to see the fixed application fee for that country.</p>
+                </div>
+            </template>
         </div>
 
         <form action="{{ route('agent.applications.store') }}" method="POST" class="space-y-5">
@@ -118,11 +144,12 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">University &amp; Program <span class="text-red-500">*</span></label>
-                <select name="program_id" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                <select name="program_id" x-model="selectedProgramId" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
                     <option value="">-- Select Program --</option>
                     @foreach($universities as $uni)
                         @if($uni->programs->count())
-                            <optgroup label="{{ $uni->name }}">
+                            @php $uniFee = $uni->getApplicationFeeConfig(); @endphp
+                            <optgroup label="{{ $uni->name }} ({{ $uniFee['country_name'] }} — {{ $uniFee['currency'] }} {{ number_format($uniFee['amount'], 2) }})">
                                 @foreach($uni->programs as $prog)
                                     <option value="{{ $prog->id }}" {{ (string) old('program_id', $selectedProgramId) === (string) $prog->id ? 'selected' : '' }}>
                                         {{ $prog->name }} ({{ ucfirst($prog->degree_level) }}, {{ $prog->duration_years }}yr)

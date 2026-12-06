@@ -6,6 +6,13 @@
     <h1 class="text-2xl font-black text-[#0f2441] dark:text-white brand-font mt-2">Add New University</h1>
 </div>
 
+@if($countries->isEmpty())
+    <div class="max-w-3xl mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-200">
+        <p class="font-bold">No active countries found.</p>
+        <p class="mt-1">Please <a href="{{ route('admin.countries.create') }}" class="underline font-bold text-[#f15a24]">add a country and its application fee</a> before creating a university.</p>
+    </div>
+@endif
+
 <div class="max-w-3xl admin-glass p-8 rounded-3xl border border-gray-200 dark:border-gray-700">
     <form action="{{ route('admin.universities.store') }}" method="POST" enctype="multipart/form-data" novalidate data-admin-validate="true">
         @csrf
@@ -15,13 +22,29 @@
                 <input type="text" name="name" required data-field-label="University Name" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]" value="{{ old('name') }}">
                 @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
+            <div class="col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Country <span class="text-red-500">*</span></label>
+                    <a href="{{ route('admin.countries.create') }}" class="text-xs font-semibold text-[#f15a24] hover:underline">+ Add New Country</a>
+                </div>
+                <select name="country_id" required data-field-label="Country" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
+                    <option value="">-- Select Country --</option>
+                    @foreach($countries as $country)
+                        <option value="{{ $country->id }}" {{ (string) old('country_id') === (string) $country->id ? 'selected' : '' }}>
+                            {{ $country->name }} — App Fee: {{ strtoupper($country->application_fee_currency) }} {{ number_format((float) $country->application_fee_amount, 2) }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">The selected country determines the fixed application fee shown to students and agents.</p>
+                @error('country_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">City <span class="text-red-500">*</span></label>
                 <input type="text" name="city" required data-field-label="City" value="{{ old('city') }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
                 @error('city')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Province <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Province / State <span class="text-red-500">*</span></label>
                 <input type="text" name="province" required data-field-label="Province" value="{{ old('province') }}" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24]">
                 @error('province')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>

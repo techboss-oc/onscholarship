@@ -47,7 +47,7 @@ class PageController extends Controller
 
     public function universities(\Illuminate\Http\Request $request)
     {
-        $query = \App\Models\University::where('is_active', true);
+        $query = \App\Models\University::where('is_active', true)->with('countryRecord');
 
         if ($request->filled('q')) {
             $term = trim((string) $request->input('q'));
@@ -57,6 +57,7 @@ class PageController extends Controller
             $query->where(function ($q) use ($like) {
                 $q->where('name', 'like', $like)
                   ->orWhere('city', 'like', $like)
+                  ->orWhere('country', 'like', $like)
                   ->orWhere('description', 'like', $like);
             });
         }
@@ -67,7 +68,7 @@ class PageController extends Controller
 
     public function universityShow($id)
     {
-        $university = \App\Models\University::with('programs')->findOrFail($id);
+        $university = \App\Models\University::with(['programs', 'countryRecord'])->findOrFail($id);
         return view('pages.university_show', compact('university'));
     }
 
@@ -98,7 +99,7 @@ class PageController extends Controller
 
     public function programs(\Illuminate\Http\Request $request)
     {
-        $query = \App\Models\Program::where('is_active', true)->with('university');
+        $query = \App\Models\Program::where('is_active', true)->with('university.countryRecord');
 
         if ($request->filled('degree')) {
             $query->where('degree_level', $request->degree);
@@ -112,7 +113,8 @@ class PageController extends Controller
             $query->where(function ($q) use ($like) {
                 $q->where('name', 'like', $like)
                     ->orWhereHas('university', function ($uq) use ($like) {
-                        $uq->where('name', 'like', $like);
+                        $uq->where('name', 'like', $like)
+                           ->orWhere('country', 'like', $like);
                     });
             });
         }
@@ -123,7 +125,7 @@ class PageController extends Controller
 
     public function programShow($id)
     {
-        $program = \App\Models\Program::with('university')->findOrFail($id);
+        $program = \App\Models\Program::with('university.countryRecord')->findOrFail($id);
         return view('pages.program_show', compact('program'));
     }
 

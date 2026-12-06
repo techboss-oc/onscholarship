@@ -763,7 +763,7 @@
             </div>
             <div class="fp-stat-sep"></div>
             <div>
-                <div class="fp-stat-val">50+</div>
+                <div class="fp-stat-val">{{ $universityCount }}</div>
                 <div class="fp-stat-lbl">Universities</div>
             </div>
             <div class="fp-stat-sep"></div>
@@ -803,13 +803,15 @@
                 <label class="fp-lbl">Country</label>
                 <select name="country" class="fp-sel">
                     <option value="">All Countries</option>
-                    <option value="China" {{ request('country')=='China'?'selected':'' }}>🇨🇳 China</option>
+                    @foreach($countries as $country)
+                    <option value="{{ $country->id }}" {{ (string) request('country') === (string) $country->id || request('country') === $country->name ? 'selected' : '' }}>{{ $country->name }}</option>
+                    @endforeach
                 </select>
 
                 <label class="fp-lbl">City</label>
                 <select name="city" class="fp-sel">
                     <option value="">All Cities</option>
-                    @foreach(['Beijing','Shanghai','Haikou','Guangzhou','Chengdu','Wuhan','Nanjing'] as $c)
+                    @foreach($cities as $c)
                     <option value="{{ $c }}" {{ request('city')==$c?'selected':'' }}>{{ $c }}</option>
                     @endforeach
                 </select>
@@ -863,12 +865,14 @@
 
             {{-- Search --}}
             <form action="{{ url()->current() }}" method="GET" class="fp-searchbar">
+                @if(request('country'))<input type="hidden" name="country" value="{{ request('country') }}">@endif
+                @if(request('city'))<input type="hidden" name="city" value="{{ request('city') }}">@endif
                 @if(request('degree_level'))<input type="hidden" name="degree_level" value="{{ request('degree_level') }}">@endif
                 @if(request('language'))<input type="hidden" name="language" value="{{ request('language') }}">@endif
                 @if(request('min_price'))<input type="hidden" name="min_price" value="{{ request('min_price') }}">@endif
                 @if(request('max_price'))<input type="hidden" name="max_price" value="{{ request('max_price') }}">@endif
                 @if(request('duration'))<input type="hidden" name="duration" value="{{ request('duration') }}">@endif
-                <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Search by university, program, or field of study…">
+                <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Search by university, country, program, or field of study…">
                 <button type="submit">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -879,7 +883,7 @@
             {{-- Meta --}}
             <div class="fp-metabar">
                 <p>Showing <strong>{{ $programs->firstItem() ?? 0 }}–{{ $programs->lastItem() ?? 0 }}</strong> of <strong style="color:#f15a24;">{{ $programs->total() }}</strong> programs</p>
-                @if(request()->hasAny(['keyword','degree_level','language','min_price','max_price','duration']))
+                @if(request()->hasAny(['keyword','country','city','degree_level','language','min_price','max_price','duration']))
                 <span class="fp-badge">
                     <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M5 4a1 1 0 011-1h8a1 1 0 011 1v2a1 1 0 01-.293.707L11 10.414V15a1 1 0 01-.553.894l-2 1A1 1 0 017 16v-5.586L5.293 6.707A1 1 0 015 6V4z" />
@@ -891,7 +895,11 @@
 
             {{-- Cards --}}
             @forelse($programs as $program)
-            @php $avClass = degreeClass2($program->degree_level); $init = strtoupper(substr($program->university->name??'U',0,1)); @endphp
+            @php
+                $avClass = degreeClass2($program->degree_level);
+                $init = strtoupper(substr($program->university->name ?? 'U', 0, 1));
+                $programFee = $program->university?->getApplicationFeeConfig() ?? ['country_name' => 'China', 'currency' => 'USD', 'amount' => 0];
+            @endphp
             <div class="fp-card">
 
                 {{-- Avatar --}}
@@ -913,7 +921,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <circle cx="12" cy="11" r="3" stroke-width="2" />
                         </svg>
-                        {{ $program->university->location ?? 'China' }}
+                        {{ $program->university->city ?? 'City' }}, {{ $programFee['country_name'] }}
                     </p>
                     <div class="fp-tags">
                         @if($program->language)<span class="fp-tag fp-tg-lang">{{ ucfirst($program->language) }}</span>@endif
@@ -939,7 +947,7 @@
                         </div>
                         <div class="fp-price-unit">/ year</div>
                         <div class="fp-price-dl" style="margin-top:.45rem;">
-                            Application Fee<strong>{{ $applicationFee['currency'] }} {{ number_format($applicationFee['amount'], 0) }}</strong>
+                            Application Fee ({{ $programFee['country_name'] }})<strong>{{ $programFee['currency'] }} {{ number_format($programFee['amount'], fmod($programFee['amount'], 1) == 0 ? 0 : 2) }}</strong>
                         </div>
                         <div class="fp-price-dl" style="margin-top:.25rem;">
                             Service Charge<strong>USD {{ number_format((float) $program->service_charge_usd, 0) }}</strong>

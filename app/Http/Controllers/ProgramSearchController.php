@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Country;
 use App\Models\Program;
-use App\Models\Setting;
 use App\Models\University;
 use Illuminate\Http\Request;
 
@@ -11,24 +11,41 @@ class ProgramSearchController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Program::with('university')->active();
+        $query = Program::with('university.countryRecord')->active();
 
         // Keyword Search
         if ($request->filled('keyword')) {
             $keyword = $request->keyword;
-            $query->where(function($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhereHas('university', function($uq) use ($keyword) {
-                      $uq->where('name', 'like', "%{$keyword}%");
+                  ->orWhereHas('university', function ($uq) use ($keyword) {
+                      $uq->where('name', 'like', "%{$keyword}%")
+                         ->orWhere('country', 'like', "%{$keyword}%");
                   });
             });
         }
 
-        // Filters (Simplified mapped combinations based on reference)
+        if ($request->filled('country')) {
+            $countryFilter = trim((string) $request->country);
+            $query->whereHas('university', function ($uq) use ($countryFilter) {
+                if (is_numeric($countryFilter)) {
+                    $uq->where('country_id', (int) $countryFilter);
+                } else {
+                    $uq->where('country', $countryFilter)
+                       ->orWhereHas('countryRecord', fn ($cq) => $cq->where('name', $countryFilter));
+                }
+            });
+        }
+
+        if ($request->filled('city')) {
+            $cityFilter = trim((string) $request->city);
+            $query->whereHas('university', fn ($uq) => $uq->where('city', $cityFilter));
+        }
+
         if ($request->filled('degree_level')) {
             $query->where('degree_level', $request->degree_level);
         }
-        
+
         if ($request->filled('language')) {
             $query->where('language', $request->language);
         }
@@ -44,21 +61,30 @@ class ProgramSearchController extends Controller
         if ($request->filled('max_price')) {
             $query->where('tuition_fee_usd', '<=', $request->max_price);
         }
-        
+
         $programs = $query->latest()->paginate(10)->withQueryString();
-        
-        // Pass distinct options for selects (In real production we would pull from constants or distinct DB columns)
+
         $degreeTypes = Program::select('degree_level')->distinct()->pluck('degree_level');
         $languages = Program::select('language')->distinct()->pluck('language');
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+        $cities = University::where('is_active', true)
+            ->whereNotNull('city')
+            ->where('city', '!=', '')
+            ->distinct()
+            ->orderBy('city')
+            ->pluck('city');
+        $universityCount = University::where('is_active', true)->count();
 
-        $viewPrefix = auth()->user()->hasRole('agent') ? 'agent.' : 'student.';
-        
         $layoutName = auth()->user()->hasRole('agent') ? 'layouts.agent' : 'layouts.student';
-        $applicationFee = [
-            'amount' => (float) Setting::get('application_fee_amount', 120),
-            'currency' => strtoupper((string) Setting::get('application_fee_currency', 'USD')),
-        ];
 
-        return view('shared.programs-search', compact('programs', 'degreeTypes', 'languages', 'layoutName', 'applicationFee'));
+        return view('shared.programs-search', compact(
+            'programs',
+            'degreeTypes',
+            'languages',
+            'countries',
+            'cities',
+            'universityCount',
+            'layoutName'
+        ));
     }
 }

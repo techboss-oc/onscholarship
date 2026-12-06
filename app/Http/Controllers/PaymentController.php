@@ -30,22 +30,28 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'Session expired. Please fill the application form again.');
         }
 
-        $program = Program::with('university')->findOrFail($payload['program_id']);
-        $feeConfig = $this->getApplicationFeeConfig();
+        $program = Program::with('university.countryRecord')->findOrFail($payload['program_id']);
+        $feeConfig = $program->university->getApplicationFeeConfig();
         $amount = $feeConfig['amount'];
         $currency = $feeConfig['currency'];
+
+        if ($amount <= 0) {
+            return redirect()->back()->with('error', 'No application fee is required for ' . $feeConfig['country_name'] . '. Please submit your application directly.');
+        }
 
         // Store metadata in session for callback
         session([
             'payment_meta' => [
-                'type'       => 'application_fee',
-                'session_key'=> $sessionKey,
-                'payload'    => $payload,
-                'gateway'    => $gateway,
-                'amount'     => $amount,
-                'currency'   => $currency,
-                'program_id' => $program->id,
-                'role'       => $user->hasRole('agent') ? 'agent' : 'student',
+                'type'         => 'application_fee',
+                'session_key'  => $sessionKey,
+                'payload'      => $payload,
+                'gateway'      => $gateway,
+                'amount'       => $amount,
+                'currency'     => $currency,
+                'country_id'   => $feeConfig['country_id'],
+                'country_name' => $feeConfig['country_name'],
+                'program_id'   => $program->id,
+                'role'         => $user->hasRole('agent') ? 'agent' : 'student',
             ],
         ]);
 
@@ -76,7 +82,6 @@ class PaymentController extends Controller
         $payload   = $meta['payload'];
         $sessionKey= $meta['session_key'];
         $role      = $meta['role'];
-        $feeConfig = $this->getApplicationFeeConfig();
 
         // Verify payment
         $reference = $this->resolveReference($request, $gateway);
@@ -90,7 +95,8 @@ class PaymentController extends Controller
 
         // Create the application
         $user    = auth()->user();
-        $program = Program::with('university')->findOrFail($payload['program_id']);
+        $program = Program::with('university.countryRecord')->findOrFail($payload['program_id']);
+        $feeConfig = $program->university->getApplicationFeeConfig();
 
         $createData = [
             'university_id'              => $program->university_id,
@@ -355,14 +361,6 @@ class PaymentController extends Controller
             'success'   => true,
             'reference' => $tx['tx_ref'] ?? $txRef,
             'amount'    => $tx['amount'] ?? 0,
-        ];
-    }
-
-    private function getApplicationFeeConfig(): array
-    {
-        return [
-            'amount'   => (float) Setting::get('application_fee_amount', 120),
-            'currency' => strtoupper((string) Setting::get('application_fee_currency', 'USD')) ?: 'USD',
         ];
     }
 }

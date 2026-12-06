@@ -4,7 +4,9 @@
 <div class="mb-6">
     <a href="{{ $backRoute }}" class="text-sm text-[#f15a24] font-semibold hover:underline">&larr; Back to Application Form</a>
     <h1 class="text-2xl font-black text-[#0f2441] dark:text-white brand-font mt-3">{{ $flowLabel }}</h1>
-    <p class="text-sm text-gray-500 mt-2">Select a payment method to complete the application fee.</p>
+    <p class="text-sm text-gray-500 mt-2">
+        {{ $program->name }} — {{ $program->university->name }} ({{ $applicationFee['country_name'] }})
+    </p>
 </div>
 
 <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_380px] gap-6" x-data="{ selectedGateway: '{{ count($gatewayOptions) === 1 ? array_key_first($gatewayOptions) : '' }}' }">
@@ -15,7 +17,30 @@
             <p class="mt-2 text-sm text-[#0f2441] dark:text-white">{{ $applicationFee['instructions'] }}</p>
         </div>
 
-        @if(count($gatewayOptions) === 0)
+        @if($showStudentContext)
+            <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-900/20 dark:text-emerald-300">
+                This application is being submitted by the agent on behalf of <strong>{{ $studentName }}</strong>.
+            </div>
+        @endif
+
+        @if($applicationFee['amount'] <= 0)
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 dark:border-emerald-800/50 dark:bg-emerald-900/20 px-5 py-5 mb-6">
+                <p class="font-bold text-emerald-800 dark:text-emerald-300">No Application Fee Required for {{ $applicationFee['country_name'] }}</p>
+                <p class="text-sm text-emerald-700 dark:text-emerald-400 mt-1">You can submit this application immediately without payment.</p>
+            </div>
+            <form action="{{ $submitRoute }}" method="POST" class="space-y-5">
+                @csrf
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Optional Notes</label>
+                    <textarea name="payment_notes" rows="3" placeholder="Any remarks for the admissions team..."
+                        class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-[#f15a24] focus:border-[#f15a24] text-sm">{{ old('payment_notes') }}</textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <a href="{{ $dashboardRoute }}" class="px-6 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition">Cancel</a>
+                    <button type="submit" class="px-8 py-2.5 bg-[#f15a24] text-white font-bold rounded-xl hover:bg-[#d94a1c] transition shadow-md">Submit Application</button>
+                </div>
+            </form>
+        @elseif(count($gatewayOptions) === 0)
             <div class="rounded-2xl border border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-900/20 px-5 py-5 text-center">
                 <svg class="w-10 h-10 text-red-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -24,12 +49,6 @@
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">The administrator has not enabled any payment methods yet. Please contact support to proceed.</p>
             </div>
         @else
-
-        @if($showStudentContext)
-            <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-900/20 dark:text-emerald-300">
-                This payment is being recorded by the agent on behalf of the selected student.
-            </div>
-        @endif
 
         {{-- Gateway Selection --}}
         <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Choose Payment Method <span class="text-red-500">*</span></p>
@@ -146,12 +165,15 @@
     {{-- Sidebar --}}
     <div class="space-y-6">
         <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <p class="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Application Fee</p>
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Application Fee</p>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#f15a24]/10 text-[#f15a24]">{{ $applicationFee['country_name'] }}</span>
+            </div>
             <div class="mt-3 flex items-end gap-2">
                 <p class="text-3xl font-black text-[#0f2441] dark:text-white brand-font">{{ $applicationFee['currency'] }}</p>
                 <p class="text-4xl font-black text-[#f15a24] brand-font">{{ number_format($applicationFee['amount'], 2) }}</p>
             </div>
-            <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">This fee is fixed globally for every university, program, and scholarship application on the platform.</p>
+            <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">This application fee is fixed for <strong>{{ $applicationFee['country_name'] }}</strong> ({{ $program->university->name }}).</p>
         </div>
 
         <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">

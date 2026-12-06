@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use App\Models\University;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,20 +13,25 @@ class UniversityController extends Controller
 {
     public function index()
     {
-        $universities = University::withCount('programs')->paginate(15);
+        $universities = University::with('countryRecord')->withCount('programs')->paginate(15);
         return view('admin.universities.index', compact('universities'));
     }
 
     public function create()
     {
-        return view('admin.universities.create');
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+        return view('admin.universities.create', compact('countries'));
     }
 
     public function store(Request $request)
     {
         $request->validate($this->rules(), [], $this->validationAttributes());
 
+        $country = Country::findOrFail($request->country_id);
+
         $data = $request->except('logo', 'cover_image');
+        $data['country_id'] = $country->id;
+        $data['country'] = $country->name;
         $data['is_active'] = $request->boolean('is_active', true);
         $data['slug'] = $this->generateUniqueSlug($request->name);
 
@@ -43,7 +49,12 @@ class UniversityController extends Controller
     public function edit($id)
     {
         $university = University::findOrFail($id);
-        return view('admin.universities.edit', compact('university'));
+        $countries = Country::where('is_active', true)
+            ->when($university->country_id, fn ($query) => $query->orWhere('id', $university->country_id))
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.universities.edit', compact('university', 'countries'));
     }
 
     public function update(Request $request, $id)
@@ -51,7 +62,11 @@ class UniversityController extends Controller
         $university = University::findOrFail($id);
         $request->validate($this->rules(), [], $this->validationAttributes());
 
+        $country = Country::findOrFail($request->country_id);
+
         $data = $request->except('logo', 'cover_image', '_method');
+        $data['country_id'] = $country->id;
+        $data['country'] = $country->name;
         $data['is_active'] = $request->boolean('is_active');
         if ($request->name !== $university->name || empty($university->slug)) {
             $data['slug'] = $this->generateUniqueSlug($request->name, $university->id);
@@ -98,6 +113,7 @@ class UniversityController extends Controller
     {
         return [
             'name' => 'required|string|max:255',
+            'country_id' => 'required|exists:countries,id',
             'city' => 'required|string|max:100',
             'province' => 'required|string|max:100',
             'type' => 'required|in:public,private',
@@ -112,6 +128,7 @@ class UniversityController extends Controller
     {
         return [
             'name' => 'university name',
+            'country_id' => 'country',
             'city' => 'city',
             'province' => 'province',
             'type' => 'university type',

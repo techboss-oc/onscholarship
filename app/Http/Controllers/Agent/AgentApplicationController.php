@@ -15,17 +15,28 @@ class AgentApplicationController extends Controller
     {
         $agent = auth()->user();
         $students = $agent->agentStudents()->with('user')->whereHas('user')->latest()->get();
-        $universities = University::where('is_active', true)->with('programs')->get();
+        $universities = University::where('is_active', true)->with(['programs', 'countryRecord'])->get();
         $selectedProgramId = $request->query('program_id');
         $selectedStudentId = $request->query('student_id');
-        $applicationFee = $this->getApplicationFeeConfig();
+        $programFees = [];
+        foreach ($universities as $uni) {
+            $fee = $uni->getApplicationFeeConfig();
+            foreach ($uni->programs as $prog) {
+                $programFees[(string) $prog->id] = [
+                    'university' => $uni->name,
+                    'country' => $fee['country_name'],
+                    'amount' => $fee['amount'],
+                    'currency' => $fee['currency'],
+                ];
+            }
+        }
 
         return view('agent.applications.create', compact(
             'students',
             'universities',
             'selectedProgramId',
             'selectedStudentId',
-            'applicationFee'
+            'programFees'
         ));
     }
 
@@ -98,8 +109,8 @@ class AgentApplicationController extends Controller
 
         $agent = auth()->user();
         $student = $agent->agentStudents()->with('user')->findOrFail($payload['student_profile_id']);
-        $program = Program::with('university')->findOrFail($payload['program_id']);
-        $applicationFee = $this->getApplicationFeeConfig();
+        $program = Program::with('university.countryRecord')->findOrFail($payload['program_id']);
+        $applicationFee = $program->university->getApplicationFeeConfig();
         $gatewayOptions = $this->getGatewayOptions();
 
         return view('applications.fee-payment', [
@@ -127,18 +138,25 @@ class AgentApplicationController extends Controller
                 ->with('warning', 'Your application session expired. Please fill the form again.');
         }
 
-        $gatewayOptions = $this->getGatewayOptions();
-
-        $request->validate([
-            'payment_gateway' => 'required|in:' . implode(',', array_keys($gatewayOptions)),
-            'payment_reference' => 'required|string|max:255',
-            'payment_notes' => 'nullable|string|max:1000',
-        ]);
-
         $agent = auth()->user();
         $student = $agent->agentStudents()->with('user')->findOrFail($payload['student_profile_id']);
-        $program = Program::with('university')->findOrFail($payload['program_id']);
-        $applicationFee = $this->getApplicationFeeConfig();
+        $program = Program::with('university.countryRecord')->findOrFail($payload['program_id']);
+        $applicationFee = $program->university->getApplicationFeeConfig();
+        $isFreeFee = $applicationFee['amount'] <= 0;
+
+        if (! $isFreeFee) {
+            $gatewayOptions = $this->getGatewayOptions();
+
+            $request->validate([
+                'payment_gateway' => 'required|in:' . implode(',', array_keys($gatewayOptions)),
+                'payment_reference' => 'required|string|max:255',
+                'payment_notes' => 'nullable|string|max:1000',
+            ]);
+        } else {
+            $request->validate([
+                'payment_notes' => 'nullable|string|max:1000',
+            ]);
+        }
 
         $application = Application::create([
             'user_id' => $student->user_id,
@@ -153,9 +171,10 @@ class AgentApplicationController extends Controller
             'application_fee_amount' => $applicationFee['amount'],
             'application_fee_currency' => $applicationFee['currency'],
             // Fee is unpaid (pending admin confirmation) unless amount is 0 (waived)
-            'application_fee_status' => $applicationFee['amount'] > 0 ? 'unpaid' : 'waived',
-            'application_fee_reference' => $request->payment_reference,
-            'application_fee_method' => $request->payment_gateway,
+            'application_fee_status' => $isFreeFee ? 'waived' : 'unpaid',
+            'application_fee_paid_at' => $isFreeFee ? now() : null,
+            'application_fee_reference' => $isFreeFee ? 'NO-FEE-REQUIRED' : $request->payment_reference,
+            'application_fee_method' => $isFreeFee ? 'waived' : $request->payment_gateway,
             'application_fee_notes' => $request->payment_notes,
             'service_charge_amount' => (float) ($program->service_charge_usd ?? 0),
             'service_charge_currency' => 'USD',
@@ -164,8 +183,12 @@ class AgentApplicationController extends Controller
 
         session()->forget('agent_application_checkout');
 
+        $message = $isFreeFee
+            ? 'Application ' . $application->application_number . ' submitted successfully (no application fee required for ' . $applicationFee['country_name'] . ').'
+            : 'Payment reference submitted. Application ' . $application->application_number . ' is pending admin payment confirmation.';
+
         return redirect()->route('agent.applications.index')
-            ->with('success', 'Payment reference submitted. Application ' . $application->application_number . ' is pending admin payment confirmation.');
+            ->with('success', $message);
     }
 
     public function serviceChargePayment($id)
@@ -225,22 +248,6 @@ class AgentApplicationController extends Controller
 
         return redirect()->route('agent.applications.show', $application->id)
             ->with('success', 'Payment reference submitted. The admin will confirm receipt and continue admission processing.');
-    }
-
-    protected function getApplicationFeeConfig(): array
-    {
-        $amount = (float) Setting::get('application_fee_amount', 120);
-        $currency = strtoupper((string) Setting::get('application_fee_currency', 'USD'));
-        $instructions = (string) Setting::get(
-            'application_fee_instructions',
-            'Use the payment form below to record the application fee required before documents and admission processing can begin.'
-        );
-
-        return [
-            'amount' => $amount,
-            'currency' => $currency ?: 'USD',
-            'instructions' => $instructions,
-        ];
     }
 
     protected function getServiceChargeConfig(Application $application): array

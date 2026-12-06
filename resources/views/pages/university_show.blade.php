@@ -25,7 +25,8 @@
                 @endif
             </div>
             <div class="flex-grow text-center md:text-left">
-                <span class="inline-block px-3 py-1 bg-[#f15a24] text-white text-xs font-bold rounded-full mb-4">{{ $university->city }}, {{ $university->province }}</span>
+                @php $uniFee = $university->getApplicationFeeConfig(); @endphp
+                <span class="inline-block px-3 py-1 bg-[#f15a24] text-white text-xs font-bold rounded-full mb-4">{{ $university->city }}, {{ $university->province }}, {{ $uniFee['country_name'] }}</span>
                 <h1 class="text-3xl md:text-5xl font-black text-white brand-font mb-2">{{ $university->name }}</h1>
                 <p class="text-gray-300">Ranking: {{ $university->ranking ?? 'N/A' }} | Type: {{ ucfirst($university->type) }}</p>
             </div>
@@ -81,7 +82,11 @@
                         </li>
                         <li class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Location</span>
-                            <span class="font-semibold text-right">{{ $university->city }}, {{ $university->province }}</span>
+                            <span class="font-semibold text-right">{{ $university->city }}, {{ $university->province }}, {{ $uniFee['country_name'] }}</span>
+                        </li>
+                        <li class="flex justify-between items-center text-sm">
+                            <span class="text-gray-400">Application Fee ({{ $uniFee['country_name'] }})</span>
+                            <span class="font-semibold text-[#f15a24]">{{ $uniFee['currency'] }} {{ number_format($uniFee['amount'], 2) }}</span>
                         </li>
                         <li class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Total Students</span>

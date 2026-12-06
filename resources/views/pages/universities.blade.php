@@ -1,8 +1,8 @@
 @extends('layouts.guest')
 
 @section('title', 'Partner Universities')
-@section('meta_description', 'Discover top universities in China for international students. Explore partner universities with Onscholarship.')
-@section('meta_keywords', 'Universities in China, Study in China, Partner Universities, Onscholarship')
+@section('meta_description', 'Discover top universities for international students. Explore partner universities with Onscholarship.')
+@section('meta_keywords', 'Partner Universities, Study Abroad, Onscholarship')
 
 @section('content')
 <div class="pt-28 pb-24 bg-gray-50 dark:bg-gray-900 min-h-screen">
@@ -10,11 +10,12 @@
 
         <div class="text-center mb-12">
             <h1 class="text-4xl md:text-5xl font-black text-[#0f2441] dark:text-white brand-font">Explore <span class="text-[#f15a24]">Universities</span></h1>
-            <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Discover top-ranking institutions across China offering premium education for international students.</p>
+            <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Discover top-ranking institutions across partner countries offering premium education for international students.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @foreach($universities as $university)
+            @php $uniFee = $university->getApplicationFeeConfig(); @endphp
             <!-- Reused Card Layout from Homepage -->
             <div class="group bg-white dark:bg-gray-800 rounded-3xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 flex flex-col">
                 <div class="relative h-48 overflow-hidden bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
@@ -34,8 +35,9 @@
                         </div>
                     @endif
                     <div class="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4 flex items-center gap-4">
-                        <span class="px-3 py-1 bg-[#f15a24] text-white text-xs font-bold rounded-full shadow">{{ $university->city ?? 'China' }}</span>
+                    <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+                        <span class="px-3 py-1 bg-[#f15a24] text-white text-xs font-bold rounded-full shadow">{{ $university->city ?? 'City' }}, {{ $uniFee['country_name'] }}</span>
+                        <span class="px-2.5 py-1 bg-black/60 text-white text-xs font-semibold rounded-full backdrop-blur-sm">App Fee: {{ $uniFee['currency'] }} {{ number_format($uniFee['amount'], 0) }}</span>
                     </div>
                 </div>
                 <div class="p-6 flex-grow flex flex-col">

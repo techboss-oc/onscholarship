@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\Country;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -12,10 +13,17 @@ class ApplicationFeeController extends Controller
     public function index(Request $request)
     {
         $query = Application::query()
-            ->with(['student.user', 'program.university', 'agent']);
+            ->with(['student.user', 'program.university.countryRecord', 'agent']);
 
         if ($request->filled('fee_status')) {
             $query->where('application_fee_status', $request->string('fee_status')->toString());
+        }
+
+        if ($request->filled('country_id')) {
+            $countryId = (int) $request->input('country_id');
+            $query->whereHas('program.university', function ($universityQuery) use ($countryId) {
+                $universityQuery->where('country_id', $countryId);
+            });
         }
 
         if ($request->filled('q')) {
@@ -34,46 +42,78 @@ class ApplicationFeeController extends Controller
                         $programQuery->where('name', 'like', $like);
                     })
                     ->orWhereHas('program.university', function ($universityQuery) use ($like) {
-                        $universityQuery->where('name', 'like', $like);
+                        $universityQuery->where('name', 'like', $like)
+                            ->orWhere('country', 'like', $like);
                     });
             });
         }
 
         $applications = $query->latest()->paginate(15)->appends($request->query());
 
-        $settings = [
-            'amount' => (float) Setting::get('application_fee_amount', 120),
-            'currency' => strtoupper((string) Setting::get('application_fee_currency', 'USD')),
-            'instructions' => (string) Setting::get(
-                'application_fee_instructions',
-                'Use the payment step to collect the application fee before admission processing begins.'
-            ),
-        ];
+        $countries = Country::withCount('universities')
+            ->orderBy('name')
+            ->get();
+
+        $collectedByCurrency = Application::where('application_fee_status', 'paid')
+            ->selectRaw("COALESCE(NULLIF(application_fee_currency, ''), 'USD') as currency, SUM(application_fee_amount) as total")
+            ->groupBy('currency')
+            ->pluck('total', 'currency')
+            ->map(fn ($total) => (float) $total)
+            ->all();
+
+        $defaultInstructions = (string) Setting::get(
+            'application_fee_instructions',
+            'Use the payment step to collect the application fee before admission processing begins.'
+        );
 
         $stats = [
+            'countries' => $countries->count(),
+            'active_countries' => $countries->where('is_active', true)->count(),
             'total' => Application::count(),
             'paid' => Application::where('application_fee_status', 'paid')->count(),
             'unpaid' => Application::where('application_fee_status', 'unpaid')->count(),
             'waived' => Application::where('application_fee_status', 'waived')->count(),
-            'collected' => (float) Application::where('application_fee_status', 'paid')->sum('application_fee_amount'),
         ];
 
-        return view('admin.application_fees.index', compact('applications', 'settings', 'stats'));
+        return view('admin.application_fees.index', compact(
+            'applications',
+            'countries',
+            'collectedByCurrency',
+            'defaultInstructions',
+            'stats'
+        ));
+    }
+
+    public function updateCountryFee(Request $request, $countryId)
+    {
+        $country = Country::findOrFail($countryId);
+
+        $validated = $request->validate([
+            'application_fee_amount' => 'required|numeric|min:0',
+            'application_fee_currency' => 'required|string|max:10',
+            'application_fee_instructions' => 'nullable|string|max:2000',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $country->update([
+            'application_fee_amount' => number_format((float) $validated['application_fee_amount'], 2, '.', ''),
+            'application_fee_currency' => strtoupper(trim($validated['application_fee_currency'])),
+            'application_fee_instructions' => $validated['application_fee_instructions'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return back()->with('success', "Application fee for {$country->name} updated successfully.");
     }
 
     public function updateSettings(Request $request)
     {
         $validated = $request->validate([
-            'application_fee_amount' => 'required|numeric|min:0',
-            'application_fee_currency' => 'required|string|max:10',
             'application_fee_instructions' => 'nullable|string|max:2000',
         ]);
 
-        Setting::set('application_fee_amount', number_format((float) $validated['application_fee_amount'], 2, '.', ''), 'text', 'fees');
-        Setting::set('application_fee_currency', strtoupper($validated['application_fee_currency']), 'text', 'fees');
         Setting::set('application_fee_instructions', $validated['application_fee_instructions'] ?? '', 'text', 'fees');
 
-        return back()->with('success', 'Application fee settings updated successfully.');
+        return back()->with('success', 'Default application fee instructions updated successfully.');
     }
 
     public function updateApplicationFee(Request $request, $id)

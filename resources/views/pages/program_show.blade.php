@@ -7,13 +7,14 @@
         
         <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-lg" data-aos="fade-up">
             <div class="p-8 md:p-12">
+                @php $programFee = $program->university->getApplicationFeeConfig(); @endphp
                 <span class="px-4 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-bold rounded-full mb-6 inline-block uppercase tracking-wider">{{ $program->degree_level }}</span>
                 <h1 class="text-3xl md:text-5xl font-black text-[#0f2441] dark:text-white brand-font mb-4">{{ $program->name }}</h1>
                 <p class="text-xl text-gray-600 dark:text-gray-300">
-                    Offered by <a href="{{ route('universities.show', $program->university->id) }}" class="text-[#f15a24] hover:underline">{{ $program->university->name }}</a>
+                    Offered by <a href="{{ route('universities.show', $program->university->id) }}" class="text-[#f15a24] hover:underline">{{ $program->university->name }}</a> ({{ $programFee['country_name'] }})
                 </p>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 py-8 border-y border-gray-100 dark:border-gray-700">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-6 mt-12 py-8 border-y border-gray-100 dark:border-gray-700">
                     <div>
                         <p class="text-sm text-gray-500 mb-1">Duration</p>
                         <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $program->duration_years }} Years</p>
@@ -23,16 +24,16 @@
                         <p class="text-lg font-bold text-gray-900 dark:text-white">${{ number_format((float) $program->tuition_fee, 2) }} / Yr</p>
                     </div>
                     <div>
+                        <p class="text-sm text-gray-500 mb-1">Application Fee ({{ $programFee['country_name'] }})</p>
+                        <p class="text-lg font-bold text-[#f15a24]">{{ $programFee['currency'] }} {{ number_format($programFee['amount'], 2) }}</p>
+                    </div>
+                    <div>
                         <p class="text-sm text-gray-500 mb-1">Language</p>
-                        <p class="text-lg font-bold text-gray-900 dark:text-white">English Taught</p>
+                        <p class="text-lg font-bold text-gray-900 dark:text-white">{{ ucfirst($program->language ?: 'English') }}</p>
                     </div>
                     <div>
                         <p class="text-sm text-gray-500 mb-1">Service Charge</p>
                         <p class="text-lg font-bold text-[#f15a24]">USD {{ number_format((float) $program->service_charge_usd, 2) }}</p>
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-500 mb-1">Status</p>
-                        <p class="text-lg font-bold text-green-600">Accepting Apps</p>
                     </div>
                 </div>
 

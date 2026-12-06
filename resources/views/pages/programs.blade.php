@@ -1,15 +1,15 @@
 @extends('layouts.guest')
 
 @section('title', 'Programs')
-@section('meta_description', 'Browse bachelor\'s, master\'s, and PhD programs at Chinese universities. Find your perfect program with Onscholarship.')
-@section('meta_keywords', 'Study in China, University Programs, Bachelor\'s, Master\'s, PhD, Onscholarship')
+@section('meta_description', 'Browse bachelor\'s, master\'s, and PhD programs at partner universities. Find your perfect program with Onscholarship.')
+@section('meta_keywords', 'University Programs, Bachelor\'s, Master\'s, PhD, Onscholarship')
 
 @section('content')
 <div class="pt-32 pb-20 bg-gray-50 dark:bg-gray-900 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto mb-16" data-aos="fade-up">
             <h1 class="text-4xl md:text-5xl font-black text-[#0f2441] dark:text-white brand-font mb-6">Explore Programs</h1>
-            <p class="text-lg text-gray-600 dark:text-gray-300">Discover your next academic adventure in China. Browse hundreds of bachelor's, master's, and PhD programs from excellent partner universities.</p>
+            <p class="text-lg text-gray-600 dark:text-gray-300">Discover your next academic adventure. Browse hundreds of bachelor's, master's, and PhD programs from excellent partner universities.</p>
         </div>
 
         <div class="flex flex-col md:flex-row gap-8">
@@ -48,7 +48,7 @@
                                     type="text"
                                     name="q"
                                     value="{{ request('q') }}"
-                                    placeholder="Search programs or universities..."
+                                    placeholder="Search programs, universities, or countries..."
                                     class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0b1120] border border-gray-200 dark:border-white/10 focus:ring-2 focus:ring-[#0D47A1] focus:border-[#0D47A1] text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-500 caret-[#0D47A1] dark:caret-[#1FA463]">
                             </div>
 
@@ -68,16 +68,17 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @forelse($programs as $p)
+                    @php $pFee = $p->university?->getApplicationFeeConfig() ?? ['country_name' => 'China', 'currency' => 'USD', 'amount' => 0]; @endphp
                     <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group" data-aos="fade-up">
                         <div class="p-6">
                             <div class="flex justify-between items-start mb-4">
                                 <div>
                                     <span class="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold rounded-full mb-3 inline-block uppercase tracking-wide">{{ $p->degree_level }}</span>
                                     <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1 group-hover:text-[#f15a24] transition"><a href="{{ route('programs.show', $p->id) }}">{{ $p->name }}</a></h3>
-                                    <p class="text-sm text-gray-500 line-clamp-1"><a href="{{ route('universities.show', $p->university->id) }}" class="hover:underline">{{ $p->university->name }}</a></p>
+                                    <p class="text-sm text-gray-500 line-clamp-1"><a href="{{ route('universities.show', $p->university->id) }}" class="hover:underline">{{ $p->university->name }}</a> &bull; {{ $pFee['country_name'] }}</p>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div class="grid grid-cols-3 gap-3 mt-6">
                                 <div class="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-xl">
                                     <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Duration</p>
                                     <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $p->duration_years }} Years</p>
@@ -85,6 +86,10 @@
                                 <div class="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-xl">
                                     <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Tuition / Yr</p>
                                     <p class="text-sm font-semibold text-[#f15a24]">${{ number_format($p->tuition_fee, 0) }}</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-xl">
+                                    <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">App Fee</p>
+                                    <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $pFee['currency'] }} {{ number_format($pFee['amount'], 0) }}</p>
                                 </div>
                             </div>
                         </div>
