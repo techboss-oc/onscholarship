@@ -171,8 +171,8 @@
             <div data-aos="fade-right">
                 <h1 class="font-extrabold leading-tight tracking-tight mb-5 brand-font" style="font-size: clamp(2.2rem, 3.5vw, 3rem); line-height: 1.2;">
                     <span class="text-white" style="display: block;">Connecting Africa</span>
-                    <span style="color: #1FA463; display: block;">to Quality Education</span>
-                    <span class="text-white" style="display: block;">Globally</span>
+                    <span style="color: #1FA463; display: block;">To Quality And</span>
+                    <span class="text-white" style="display: block;">Affordable Education</span>
                 </h1>
                 <p class="mb-8 font-medium leading-relaxed text-gray-400" style="font-size: 1.05rem; max-width: 400px;">
                     Scholarships, Low Tuition, World-Class Universities,<br>and Expert Admission Support.
