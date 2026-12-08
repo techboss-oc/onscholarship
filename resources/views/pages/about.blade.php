@@ -1,8 +1,8 @@
 @extends('layouts.guest')
 
 @section('title', 'About Us')
-@section('meta_description', 'Learn about Onscholarship, the premier educational consulting firm connecting African students with top universities in China.')
-@section('meta_keywords', 'Onscholarship, About Us, Study in China, Educational Consulting')
+@section('meta_description', 'Learn about Onscholarship, the global educational consulting platform connecting students with top partner universities and scholarships worldwide.')
+@section('meta_keywords', 'Onscholarship, About Us, Study Abroad, Global Scholarships, Educational Consulting')
 
 @section('content')
 <style>
@@ -39,12 +39,12 @@
                         About Us
                     </div>
                     <h1 class="mt-5 text-4xl sm:text-5xl lg:text-6xl font-black brand-font text-white leading-[1.05]">
-                        Connecting Africa to
+                        Connecting Students to
                         <span class="text-white">Quality Education</span>
-                        <span class="block" style="color:#1FA463;">in China</span>
+                        <span class="block" style="color:#1FA463;">Worldwide</span>
                     </h1>
                     <p class="mt-6 text-base sm:text-lg text-white/70 leading-relaxed max-w-xl">
-                        Onscholarship Education Company Limited bridges students, agents, and top Chinese universities with a transparent process, strong guidance, and reliable support from application to departure.
+                        Onscholarship Education Company Limited bridges students, agents, and leading partner universities across top global destinations with transparent country-based fees, strong guidance, and reliable support from application to departure.
                     </p>
 
                     <div class="mt-8 flex flex-wrap gap-3">
@@ -128,7 +128,7 @@
                         What We Stand For
                     </h2>
                     <p class="mt-4 text-gray-600 dark:text-gray-400 leading-relaxed">
-                        We deliver a guided experience that is clear, professional, and student-first. Our goal is to make studying in China feel simple, safe, and achievable.
+                        We deliver a guided experience that is clear, professional, and student-first. Our goal is to make studying abroad feel simple, safe, and achievable across every destination we serve.
                     </p>
                 </div>
 
@@ -205,7 +205,7 @@
                     <div class="text-xs font-black uppercase tracking-widest" style="color:#0D47A1;">Mission</div>
                     <div class="mt-2 text-lg sm:text-xl font-black brand-font text-[#0f2441] dark:text-white">Student-first outcomes</div>
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                        Empower African students with global opportunities by providing seamless access to quality, affordable, and transformative education in China.
+                        Empower students with global opportunities by providing seamless access to quality, affordable, and transformative education across leading study destinations worldwide.
                     </p>
                     <div class="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-white/60">
                         <span class="w-8 h-0.5 rounded" style="background: rgba(13,71,161,.35);"></span>
@@ -222,9 +222,9 @@
                         </svg>
                     </div>
                     <div class="text-xs font-black uppercase tracking-widest" style="color:#1FA463;">Vision</div>
-                    <div class="mt-2 text-lg sm:text-xl font-black brand-font text-[#0f2441] dark:text-white">A clear path to China</div>
+                    <div class="mt-2 text-lg sm:text-xl font-black brand-font text-[#0f2441] dark:text-white">A clear path to global study</div>
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                        Build a trusted bridge between Africa and China where students can confidently access world-class universities and scholarships.
+                        Build a trusted bridge between aspiring students and leading international institutions where applicants can confidently access world-class universities and scholarships.
                     </p>
                     <div class="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-white/60">
                         <span class="w-8 h-0.5 rounded" style="background: rgba(31,164,99,.35);"></span>
@@ -321,7 +321,7 @@
                         <div class="text-4xl font-black brand-font text-gray-200/80 dark:text-white/15">04</div>
                     </div>
                     <div class="mt-5 text-lg font-black brand-font text-[#0f2441] dark:text-white">Visa & Departure</div>
-                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Receive JW202, secure your student visa, and prepare for departure.</p>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Receive your official admission documents, secure your student visa, and prepare for departure.</p>
                 </div>
             </div>
         </div>
@@ -337,7 +337,7 @@
                 <div data-aos="fade-right">
                     <h2 class="text-3xl md:text-4xl font-black brand-font text-[#0f2441] dark:text-white">Frequently Asked</h2>
                     <p class="mt-3 text-gray-600 dark:text-gray-400 leading-relaxed max-w-xl">
-                        Quick answers to common questions about studying in China with Onscholarship.
+                        Quick answers to common questions about studying abroad with Onscholarship.
                     </p>
 
                     <div class="mt-8 space-y-4">

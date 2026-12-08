@@ -172,7 +172,7 @@
                 <h1 class="font-extrabold leading-tight tracking-tight mb-5 brand-font" style="font-size: clamp(2.2rem, 3.5vw, 3rem); line-height: 1.2;">
                     <span class="text-white" style="display: block;">Connecting Africa</span>
                     <span style="color: #1FA463; display: block;">to Quality Education</span>
-                    <span class="text-white" style="display: block;">in China</span>
+                    <span class="text-white" style="display: block;">Globally</span>
                 </h1>
                 <p class="mb-8 font-medium leading-relaxed text-gray-400" style="font-size: 1.05rem; max-width: 400px;">
                     Scholarships, Low Tuition, World-Class Universities,<br>and Expert Admission Support.
@@ -352,7 +352,7 @@
                     </svg>
                 </div>
                 <h4 class="font-bold text-gray-900 dark:text-white brand-font mb-1" style="font-size:1rem;">Top Universities</h4>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">Explore 100+ partner universities in China.</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">Explore 100+ partner universities Worldwide.</p>
                 <span class="text-sm font-bold flex items-center gap-1 group-hover:gap-2 transition-all" style="color:#1FA463;">
                     Explore
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -417,17 +417,17 @@
 </section>
 
 {{-- =====================================================================
-     WHY STUDY IN CHINA
+     GLOBAL OPPORTUNITIES
 ====================================================================== --}}
 <section class="py-20 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div data-aos="fade-right">
                 <p class="text-xs font-bold tracking-widest uppercase mb-2" style="color:#1FA463;">Global Opportunities</p>
-                <h3 class="text-3xl md:text-4xl font-extrabold brand-font text-gray-900 dark:text-white mb-6">Why Study in China?</h3>
-                <p class="text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">China has become one of the top destinations for international students, offering world-class universities, unparalleled infrastructure, and a rich cultural heritage. Experience rapid technological advancement and affordable living costs while building a global network.</p>
+                <h3 class="text-3xl md:text-4xl font-extrabold brand-font text-gray-900 dark:text-white mb-6">Connecting Africa To Quality And Affordable Education.</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">Connect with accredited universities and scholarship programs across top study destinations worldwide. With transparent country-based application fees and dedicated admission support, building your international academic future is simpler than ever.</p>
                 <div class="space-y-4">
-                    @foreach([['Affordable Education', 'Lower tuition fees and numerous scholarship opportunities compared to Western countries.'],['Top Ranked Universities', 'Get a recognized degree from institutions leading in global rankings and research.'],['Cultural Diversity', 'Join a vibrant community of international students and experience a diverse, dynamic culture.']] as $benefit)
+                    @foreach([['Global Scholarships & Affordable Tuition', 'Explore fully funded, partial, and merit-based scholarships alongside affordable programs across multiple countries.'],['Top Ranked Partner Universities', 'Earn an internationally recognized degree from vetted partner institutions worldwide with clear, upfront country fees.'],['End-to-End Admission & Visa Support', 'Receive step-by-step guidance from application submission and document review to offer letters and student visas.']] as $benefit)
                     <div class="flex items-start gap-4">
                         <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-gray-800 flex items-center justify-center flex-shrink-0" style="color:#0D47A1;">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -444,7 +444,7 @@
             </div>
             <div class="relative" data-aos="fade-left">
                 <div class="absolute inset-0 bg-gradient-to-tr from-[#1FA463] to-[#0D47A1] rounded-3xl transform rotate-3 scale-105 opacity-20 dark:opacity-30"></div>
-                <img src="https://images.pexels.com/photos/208738/pexels-photo-208738.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&dpr=1" alt="China Cityscape" class="relative rounded-3xl shadow-xl w-full h-[400px] object-cover">
+                <img src="https://images.pexels.com/photos/208738/pexels-photo-208738.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&dpr=1" alt="Global Study Destinations" class="relative rounded-3xl shadow-xl w-full h-[400px] object-cover">
             </div>
         </div>
     </div>
@@ -499,7 +499,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        {{ $university->city ?? 'China' }}, China
+                        {{ $university->city ?? 'City' }}, {{ $university->display_country }}
                     </p>
                     <p class="text-xs font-semibold mt-2" style="color:#1FA463;">{{ ($university->programs_count ?? 0) > 0 ? $university->programs_count . ' Programs' : $fb['tags'] }}</p>
                 </div>
@@ -588,7 +588,7 @@
         <div class="text-center mb-16" data-aos="fade-up">
             <p class="text-xs font-bold tracking-widest uppercase mb-3" style="color:#1FA463;">Simple Process</p>
             <h3 class="text-3xl md:text-4xl font-extrabold text-white brand-font mb-4">Your Admission Journey</h3>
-            <p class="text-gray-400 mt-3 max-w-2xl mx-auto text-base leading-relaxed">We've simplified the process of securing your education in China down to four easy steps.</p>
+            <p class="text-gray-400 mt-3 max-w-2xl mx-auto text-base leading-relaxed">We've simplified the process of securing your international admission and scholarship down to four easy steps.</p>
         </div>
 
         @php
@@ -599,7 +599,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 19 7.5 19s3.332-0.477 4.5-1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 19 16.5 19s-3.332-0.477-4.5-1.253" />'],
         ['3','Processing','Our expert team handles the application and scholarship placement on your behalf.','#1FA463','
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />'],
-        ['4','Visa & Departure','Receive your JW202, secure your student visa, and pack your bags for China!','#0D47A1','
+        ['4','Visa & Departure','Receive your admission letter, secure your student visa, and get ready to study abroad!','#0D47A1','
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />']
         ];

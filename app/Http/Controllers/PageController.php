@@ -74,7 +74,7 @@ class PageController extends Controller
 
     public function scholarships(\Illuminate\Http\Request $request)
     {
-        $query = \App\Models\Scholarship::where('is_active', true);
+        $query = \App\Models\Scholarship::where('is_active', true)->with('university.countryRecord');
 
         if ($request->filled('q')) {
             $term = trim((string) $request->input('q'));
@@ -82,7 +82,7 @@ class PageController extends Controller
             $like = '%' . $escaped . '%';
 
             $query->where(function ($q) use ($like) {
-                $q->where('title', 'like', $like)
+                $q->where('name', 'like', $like)
                   ->orWhere('description', 'like', $like);
             });
         }
@@ -93,7 +93,7 @@ class PageController extends Controller
 
     public function scholarshipShow($id)
     {
-        $scholarship = \App\Models\Scholarship::findOrFail($id);
+        $scholarship = \App\Models\Scholarship::with('university.countryRecord')->findOrFail($id);
         return view('pages.scholarship_show', compact('scholarship'));
     }
 

@@ -81,7 +81,7 @@ function registerAppRoutes($prefix = '')
                 ->name(empty($prefix) ? 'logout' : "{$prefix}.logout");
         });
         Route::get('/', function () {
-            $universities = University::where('is_active', true)->withCount('programs')->take(3)->get();
+            $universities = University::where('is_active', true)->with('countryRecord')->withCount('programs')->take(3)->get();
             $scholarships = Scholarship::where('is_active', true)->where('deadline', '>', now())->take(3)->get();
             $testimonials = Testimonial::where('is_active', true)->take(3)->get();
 
